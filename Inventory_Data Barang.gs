@@ -1,22 +1,18 @@
 // =====================================================================
 // 👑 GLOBAL VARIABLE & SETTINGS (SSOT DARI IREAP JSON & SESSION HUB)
 // =====================================================================
-var IREAP_JSON_ID = "1sZ6bS23b6pUR2jKhnG_BhZ3eZBT-hA4B9eF63D2VS2o"; // ID Sheet Ireap JSON_YYMM
+var IREAP_JSON_ID = "1sZ6bS23b6pUR2jKhnG_BhZ3eZBT-hA4B9eF63D2VS2o";
 var COOKIE_SAKTI = "";
 var HEADERS_TOPENG = {};
 
-// =====================================================================
-// 🔐 1️⃣ ADAPTER LOGIN (CADANGAN UNTUK UPDATE / PRICE UPDATE)
-// =====================================================================
+// 🔐 ADAPTER LOGIN (CADANGAN KHUSUS UPDATE / PRICE UPDATE)
 function loginCentratireap() {
   var sesi = Ireap_Session_Hub.ambilSesiValid();
   COOKIE_SAKTI = sesi.cookie;
   Object.assign(HEADERS_TOPENG, sesi.headers);
 }
 
-// =====================================================================
-// 📦 2️⃣ AMBIL MASTER DATA BARANG DARI 'Ireap JSON_YYMM' ➡️ 'Data Barang'
-// =====================================================================
+// 📦 TARIK MASTER DATA BARANG LANGSUNG DARI 'Ireap JSON_YYMM' (KEBAL COOKIE!)
 function fetchMasterDataBarang() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var srcSS = SpreadsheetApp.openById(IREAP_JSON_ID);
@@ -26,7 +22,6 @@ function fetchMasterDataBarang() {
   var lastRow = srcSheet.getLastRow();
   if (lastRow < 2) throw new Error("❌ Tab 'article' di Ireap JSON_YYMM masih kosong!");
 
-  // Ambil 17 kolom utama (A:Q = System ID s/d Cost), abaikan kolom R (aksi)
   var rawData = srcSheet.getRange(2, 1, lastRow - 1, 17).getValues();
   var finalData = rawData.filter(function(row) {
     return row[0] !== "" || row[1] !== "";
@@ -34,7 +29,6 @@ function fetchMasterDataBarang() {
 
   if (finalData.length === 0) throw new Error("❌ Data barang di tab 'article' kosong!");
 
-  // Urutkan abjad berdasarkan Description (kolom index 2) biar identik dengan versi lama
   finalData.sort(function(a, b) {
     return (a[2] || "").toString().toLowerCase().localeCompare((b[2] || "").toString().toLowerCase());
   });
